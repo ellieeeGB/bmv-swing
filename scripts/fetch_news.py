@@ -13,8 +13,9 @@ from bmvswing import news_sources as ns  # noqa: E402
 ap = argparse.ArgumentParser(); ap.add_argument("--timespan", default="1d"); ap.add_argument("--dry-run", action="store_true")
 args = ap.parse_args()
 aliases = yaml.safe_load((ROOT / "config/news_aliases.yaml").read_text(encoding="utf-8"))
-out = ROOT / "data/news/raw" / dt.datetime.utcnow().strftime("%Y-%m-%d_%H%M")
+out = ROOT / "data/news/raw" / dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d_%H%M")
 n_ok = n_err = 0
+consec = 0  # fallos seguidos: si GDELT nos bloquea, parar limpio en vez de insistir
 for tk, qs in aliases.items():
     for qi, q in enumerate(qs):
         for mode in ("artlist", "timelinetone"):
@@ -26,7 +27,10 @@ for tk, qs in aliases.items():
                 js = ns.fetch(url)
                 if "error" in js: raise RuntimeError(js["error"])
                 out.mkdir(parents=True, exist_ok=True)
-                f.write_text(json.dumps(js, ensure_ascii=False), encoding="utf-8"); n_ok += 1
+                f.write_text(json.dumps(js, ensure_ascii=False), encoding="utf-8"); n_ok += 1; consec = 0
             except Exception as e:  # una falla no detiene el resto
-                print(f"FALLO {tk} {mode}: {e}"); n_err += 1
+                print(f"FALLO {tk} {mode}: {e}"); n_err += 1; consec += 1
+                if consec >= 5:
+                    print("GDELT sigue limitando (5 fallos seguidos). Parando; reintenta en ~1 hora. Lo ya guardado se conserva.")
+                    print(f"Listo: {n_ok} respuestas guardadas en {out}, {n_err} fallos"); sys.exit(0)
 print(f"Listo: {n_ok} respuestas guardadas en {out}, {n_err} fallos")

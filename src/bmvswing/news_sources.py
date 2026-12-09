@@ -21,15 +21,30 @@ def build_url(query: str, mode: str = "artlist", timespan: str = "1d", maxrecord
     return BASE + "?" + urllib.parse.urlencode(p)
 
 
-def fetch(url: str, min_gap_s: float = 5.0, timeout: int = 30) -> dict:
-    wait = min_gap_s - (time.time() - _last[0])
-    if wait > 0:
-        time.sleep(wait)
+def fetch(url: str, min_gap_s: float = 8.0, timeout: int = 30, retries: int = 4) -> dict:
+    """GET con espera entre consultas y reintentos con backoff ante 429/5xx (GDELT limita agresivamente)."""
+    import urllib.error
     req = urllib.request.Request(url, headers={"User-Agent": "bmv-swing/0.1 (investigacion personal)"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        body = r.read().decode("utf-8", "replace")
-    _last[0] = time.time()
-    return json.loads(body) if body.strip().startswith(("{", "[")) else {"error": body[:200]}
+    for attempt in range(retries + 1):
+        wait = min_gap_s - (time.time() - _last[0])
+        if wait > 0:
+            time.sleep(wait)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                body = r.read().decode("utf-8", "replace")
+            _last[0] = time.time()
+            return json.loads(body) if body.strip().startswith(("{", "[")) else {"error": body[:200]}
+        except urllib.error.HTTPError as e:
+            _last[0] = time.time()
+            if e.code in (429, 500, 502, 503, 504) and attempt < retries:
+                time.sleep(min(30 * 2 ** attempt, 300))  # 30, 60, 120, 240 s
+                continue
+            raise
+        except (urllib.error.URLError, TimeoutError):
+            _last[0] = time.time()
+            if attempt < retries:
+                time.sleep(10 * (attempt + 1)); continue
+            raise
 
 
 def parse_artlist(js: dict, ticker: str | None = None) -> pd.DataFrame:
