@@ -11,9 +11,24 @@ sys.path.insert(0, str(ROOT / "src"))
 from bmvswing import news_sources as ns  # noqa: E402
 
 ap = argparse.ArgumentParser(); ap.add_argument("--timespan", default="1d"); ap.add_argument("--dry-run", action="store_true")
+ap.add_argument("--source", choices=["gdelt", "rss"], default="rss", help="rss = Google News (recomendado si GDELT da 429)")
 args = ap.parse_args()
 aliases = yaml.safe_load((ROOT / "config/news_aliases.yaml").read_text(encoding="utf-8"))
 out = ROOT / "data/news/raw" / dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d_%H%M")
+if args.source == "rss":
+    n_ok = n_err = 0
+    for tk, qs in aliases.items():
+        for qi, q in enumerate(qs):
+            url = ns.build_rss_url(q, "2d" if args.timespan == "1d" else args.timespan)
+            if args.dry_run:
+                print(url); continue
+            try:
+                txt = ns.fetch_text(url); ns.parse_rss(txt, tk)  # valida que sea XML correcto
+                out.mkdir(parents=True, exist_ok=True)
+                (out / f"{tk}__{qi}__rss.xml").write_text(txt, encoding="utf-8"); n_ok += 1
+            except Exception as e:
+                print(f"FALLO {tk}: {e}"); n_err += 1
+    print(f"Listo: {n_ok} respuestas RSS guardadas en {out}, {n_err} fallos"); sys.exit(0)
 n_ok = n_err = 0
 consec = 0  # fallos seguidos: si GDELT nos bloquea, parar limpio en vez de insistir
 for tk, qs in aliases.items():

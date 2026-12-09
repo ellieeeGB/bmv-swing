@@ -63,3 +63,35 @@ def parse_timeline(js: dict) -> pd.Series:
     d = tl[0].get("data", [])
     s = pd.Series({pd.to_datetime(x["date"], format="%Y%m%dT%H%M%SZ", utc=True): x["value"] for x in d}, dtype=float)
     return s.sort_index()
+
+
+# --- Fuente alterna: Google News RSS (sin llave, sin el límite agresivo de GDELT; solo titulares recientes) ---
+RSS_BASE = "https://news.google.com/rss/search"
+
+
+def build_rss_url(query: str, when: str = "2d") -> str:
+    p = {"q": f"{query} when:{when}", "hl": "es-419", "gl": "MX", "ceid": "MX:es-419"}
+    return RSS_BASE + "?" + urllib.parse.urlencode(p)
+
+
+def fetch_text(url: str, min_gap_s: float = 3.0, timeout: int = 30) -> str:
+    wait = min_gap_s - (time.time() - _last[0])
+    if wait > 0:
+        time.sleep(wait)
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (bmv-swing investigacion personal)"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        body = r.read().decode("utf-8", "replace")
+    _last[0] = time.time()
+    return body
+
+
+def parse_rss(xml_text: str, ticker: str | None = None) -> pd.DataFrame:
+    import xml.etree.ElementTree as ET
+    rows = []
+    for it in ET.fromstring(xml_text).iter("item"):
+        src = it.find("source")
+        rows.append({"ts_utc": pd.to_datetime(it.findtext("pubDate"), utc=True, errors="coerce"),
+                     "source": (src.text if src is not None else None), "url": it.findtext("link"),
+                     "title": it.findtext("title") or "", "lang": "Spanish", "country": "Mexico", "ticker": ticker})
+    df = pd.DataFrame(rows, columns=["ts_utc", "source", "url", "title", "lang", "country", "ticker"])
+    return df.dropna(subset=["ts_utc"]).reset_index(drop=True)

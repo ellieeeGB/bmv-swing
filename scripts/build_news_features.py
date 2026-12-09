@@ -11,6 +11,8 @@ arts = []
 for f in sorted((ROOT / "data/news/raw").glob("*/*__artlist.json")):
     tk = f.name.split("__")[0]
     arts.append(ns.parse_artlist(json.loads(f.read_text(encoding="utf-8")), tk))
+for f in sorted((ROOT / "data/news/raw").glob("*/*__rss.xml")):
+    arts.append(ns.parse_rss(f.read_text(encoding="utf-8"), f.name.split("__")[0]))
 if not arts:
     sys.exit("No hay datos crudos: corre scripts/fetch_news.py primero")
 A = pd.concat(arts, ignore_index=True).drop_duplicates(["ticker", "url"])
