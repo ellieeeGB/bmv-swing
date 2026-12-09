@@ -9,8 +9,9 @@ from bmvswing.splits import walk_forward_folds, BlindTestGuard, blind_test_slice
 C = load_config()["costs"]
 
 def test_breakeven_is_positive_and_realistic():
-    be = breakeven_return(1500, C)
-    assert 0.004 < be < 0.015   # ida y vuelta entre 0.4% y 1.5%
+    # Con el mínimo publicado de IBKR (MXN 60/orden) el costo domina en posiciones chicas.
+    assert breakeven_return(1500, C) > breakeven_return(5000, C) > 0.004
+    assert breakeven_return(1500, C) > 0.05   # >5% ida y vuelta: el mínimo por orden manda
 
 def test_net_pnl_flat_trade_loses_costs():
     assert net_pnl(100, 100, 10, C) < 0

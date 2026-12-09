@@ -65,3 +65,10 @@ Las pruebas de estrategia se registran además en `EXPERIMENTOS.md` (necesario p
 - Investigacion nueva: AFML (triple barrera, meta-etiquetado, purged CV), DSR/PBO, liquidacion BMV T+1 (desde 27-may-2024), IBKR-BMV, reversion en emergentes, practicas de produccion (frescura de datos, conciliacion, kill switch).
 - Limpieza: fix_amx_splice.py, probe_marketstack.py, probe_yfinance.py movidos a _to_delete/ (el shell no puede borrar). data/raw_extra agregado a .gitignore.
 - Verificado: no existe .blind_test_lock.json; la caja ciega sigue cerrada.
+
+## 2026-12-09 - Primer corrida real de reversión (E08) y hallazgo de costos
+- Commit inicial local c3b37d8; remoto origin apunta a github.com/ellieeeGB/bmv-swing; el push debe hacerlo Elliot desde su terminal (el entorno bloquea git push).
+- Implementados validation.py (PSR, DSR, PBO por CSCV, min backtest length) con 4 pruebas. Hallazgo: en ruido puro CSCV da PBO >= 0.5 (la suma total es fija), la prueba original asumia ~0.5 y estaba mal.
+- config.yaml actualizado con la comisión publicada de IBKR México (0.1%, mínimo MXN 60).
+- run_reversal.py: error propio, "cero" heredó el mínimo de 60 (NaN y ruina); corregido y repetido. Resultado en EXPERIMENTOS E08.
+- Conclusión: ventaja bruta a 5 días, destruida por costos a 5,000 MXN. Siguiente: reducir rotación / cotizar otra casa de bolsa / probar capital mayor.

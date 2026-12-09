@@ -17,3 +17,7 @@ Formato: pregunta | fuentes | calidad | decision | cambiaria si...
 - S03 25 emisoras, k=3, grid L{2,5,10} x h{5,10}, retraso 1 dia, tolerancia 0.5%, umbrales stale 10%/5%.
 - S04 Acciones fraccionarias en backtest (en BMV NO es seguro; ver auditoria).
 - S05 Kill switch 3,000 MXN (lectura conservadora de "minimo 2 mil").
+
+## Añadidas 2026-12-09 (tarde)
+- D09 Costos IBKR México: tarifa fija 0.1% del valor, mínimo MXN 60 por orden. Fuente: interactivebrokers.com/pricing/commissions-stocks (oficial). Calidad: alta para comisión; IVA y cargos de terceros NO verificados. Decisión: usar en config (reemplaza el supuesto 0.25%). Consecuencia: con 5,000 MXN el costo de ida y vuelta es ~3% con 1 posición y ~8.5% con 3. IBKR no es viable para swing a este capital; cotizar casas de bolsa mexicanas (GBM+, Actinver, Kuspit, Finamex) o subir capital. Cambiaría si: otra casa de bolsa cobra sin mínimo, o el capital sube (el mínimo pesa menos arriba de ~25,000 MXN por pata).
+- D10 Lote BMV: el reglamento define "lote" como cantidad mínima de valores por emisora y serie, pero no pude confirmar el valor vigente. SUPUESTO: se opera con acciones enteras; acciones fraccionarias no confirmadas en BMV.
