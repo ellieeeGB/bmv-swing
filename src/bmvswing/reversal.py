@@ -84,4 +84,8 @@ def run_reversal(rets: pd.DataFrame, c: dict, lookback: int, hold: int, k: int =
     for j in np.flatnonzero(values > 0):
         final += values[j] - one_way_cost(values[j], c) - tax * max(values[j] - basis[j], 0.0)
     eq[-1] = final
+    # Ruina: una vez que el capital llega a 0 o menos, no se recupera ni queda negativo.
+    below = np.flatnonzero(eq <= 0)
+    if below.size:
+        eq[below[0]:] = 0.0
     return {"equity": pd.Series(eq, index=rets.index), "trades": trades, "turnover": turnover}

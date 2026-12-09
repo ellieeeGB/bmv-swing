@@ -38,3 +38,15 @@ def test_random_mode_reproducible_and_seed_matters():
     b = run_reversal(df, ZERO, 5, 5, k=2, mode="random", seed=1, min_history=20)["equity"].iloc[-1]
     c = run_reversal(df, ZERO, 5, 5, k=2, mode="random", seed=2, min_history=20)["equity"].iloc[-1]
     assert a == b and a != c
+
+
+def test_ruina_no_deja_capital_negativo():
+    import numpy as np, pandas as pd
+    from bmvswing.reversal import run_reversal
+    idx = pd.bdate_range("2020-01-01", periods=200)
+    rng = np.random.default_rng(0)
+    R = pd.DataFrame(rng.normal(0, 0.01, (200, 6)), index=idx, columns=list("ABCDEF"))
+    c = dict(commission_rate=0.001, iva_on_commission=0.16, min_commission_mxn=60.0, spread_bps=10,
+             slippage_bps=5, capital_gains_tax=0.10)
+    eq = run_reversal(R, c, 5, 5, k=3, equity0=500)["equity"]
+    assert (eq >= 0).all()
