@@ -1,0 +1,19 @@
+# REGISTRO DE DECISIONES
+Formato: pregunta | fuentes | calidad | decision | cambiaria si...
+
+## Investigadas (con fuente)
+- D01 Evaluacion: walk-forward + purged CV + embargo + DSR/PBO. Fuentes: Lopez de Prado AFML cap.3,7,12; Bailey & LdP SSRN 2460551 y 2326253. Calidad: alta (metodologia estandar, tambien critica a si misma). Decision: adoptar; falta IMPLEMENTAR DSR/PBO en codigo.
+- D02 Liquidacion BMV T+1 desde 27-may-2024. Fuente: comunicado Grupo BMV 27.05.24; Expansion. Calidad: alta (oficial). Decision: el efectivo de una venta esta disponible al dia habil siguiente; el backtest debe modelarlo (HOY NO lo modela).
+- D03 IBKR opera BMV. Fuente: BrokerChooser (mayo 2026). Calidad: media (secundaria). Comision exacta NO verificada.
+- D04 Reversion de corto plazo: documentada (Jegadeesh 1990; Novy-Marx & Velikov), mas fuerte en acciones poco liquidas; se paga con costos; existe "short-term momentum" en alta rotacion (Medhat & Schmeling). En emergentes hay evidencia mixta (Van der Hart et al. 2000: sin reversion). Calidad: media; ninguna es sobre BMV post-2020 con costos de 5,000 MXN. Decision: tratar como hipotesis; la prueba real es run_reversal.py.
+- D05 Datos: Yahoo congelado + IBKR como cruce. Fuente: probes propios (validacion mediana 0.13-0.17%). Calidad: media (no oficial).
+- D06 Volatilidad HAR/GARCH como base de sizing; ML no la supera de forma sistematica. Fuente: nota 10 (FEDS 2025-061, HARd to Beat). Calidad: media-alta.
+- D07 LLM solo en vivo/paper, nunca en backtest (memorizacion). Fuente: nota 10 (FINSABER, KTD-Fin). Calidad: media.
+- D08 Controles operativos (frescura de datos, conciliacion con broker, kill switch automatico; caso Knight Capital). Fuentes: guias de produccion/papers (arXiv 2101.08813). Calidad: media. Decision: agregar etapa de ejecucion y monitoreo al pipeline.
+
+## SUPUESTOS (sin investigar a fondo; hay que validar)
+- S01 Costos: comision 0.25%+IVA, spread 10 bps, slippage 5 bps (SUPUESTO; falta comision real de IBKR/casa de bolsa).
+- S02 ISR 10% sobre ganancia (fuente secundaria, sin verificar con SAT/contador).
+- S03 25 emisoras, k=3, grid L{2,5,10} x h{5,10}, retraso 1 dia, tolerancia 0.5%, umbrales stale 10%/5%.
+- S04 Acciones fraccionarias en backtest (en BMV NO es seguro; ver auditoria).
+- S05 Kill switch 3,000 MXN (lectura conservadora de "minimo 2 mil").

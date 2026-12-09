@@ -1,0 +1,38 @@
+# Candidatas (símbolos de Yahoo). El descargador mide la liquidez real y elige las 25 con más monto operado.
+# Si algún símbolo no existe en Yahoo, el descargador lo reporta; no se inventan datos.
+candidates:
+  - WALMEX.MX
+  - GFNORTEO.MX
+  - AMXB.MX
+  - GMEXICOB.MX
+  - FEMSAUBD.MX
+  - CEMEXCPO.MX
+  - GAPB.MX
+  - ASURB.MX
+  - OMAB.MX
+  - BIMBOA.MX
+  - GRUMAB.MX
+  - KIMBERA.MX
+  - KOFUBL.MX
+  - AC.MX
+  - ALFAA.MX
+  - ALSEA.MX
+  - BBAJIOO.MX
+  - BOLSAA.MX
+  - CUERVO.MX
+  - ELEKTRA.MX
+  - GCARSOA1.MX
+  - GCC.MX
+  - GFINBURO.MX
+  - LABB.MX
+  - LIVEPOLC-1.MX
+  - MEGACPO.MX
+  - ORBIA.MX
+  - PE&OLES.MX
+  - PINFRA.MX
+  - Q.MX
+  - RA.MX
+n_selected: 25
+min_rows_for_selection: 1500
+# Nota 9 dic 2026: AMXB.MX queda excluida del análisis (serie ilíquida antes de 2024; AMXL.MX no existe en Yahoo).
+# La exclusión es automática por data.stale_reason(); volverá si se consigue una serie limpia anterior a 2024.

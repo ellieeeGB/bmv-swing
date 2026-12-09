@@ -1,0 +1,13 @@
+# bmv-swing
+
+Sistema de swing trading (días a semanas) para la Bolsa Mexicana de Valores. Capital inicial: 5,000 MXN.
+Plan completo: `docs/PLAN.md`. Configuración: `config/config.yaml`.
+
+Reglas de oro
+1. Tres entradas obligatorias: histórico, noticias en tiempo real y predicciones del modelo.
+2. Entrenar con datos hasta 2024-12-31; la caja ciega 2025-01-01 → 2026-12-09 se abre una sola vez.
+3. Ningún dinero real antes de pasar paper trading.
+4. Todo backtest incluye costos e impuestos (`src/bmvswing/costs.py`).
+5. Kill-switch: el sistema se apaga si el capital baja de 3,000 MXN.
+
+Pruebas: `pip install -r requirements.txt && pytest`

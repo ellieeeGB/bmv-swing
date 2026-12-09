@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+data/raw/
+data/processed/
+.blind_test_lock.json
+.env
+data/raw_extra/
+_to_delete/
