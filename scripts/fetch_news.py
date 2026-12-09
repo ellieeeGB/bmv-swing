@@ -2,7 +2,7 @@
 Claude no hay salida a gdeltproject.org). Guarda JSON crudo SIN sobrescribir en data/news/raw/AAAA-MM-DD/.
 Uso: python3 scripts/fetch_news.py [--timespan 1d] [--dry-run]
 Para el histórico 2015+ usar BigQuery (ver docs/NOTICIAS_Y_DECISION.md); este script es para el flujo en vivo."""
-import argparse, json, sys, datetime as dt
+import argparse, json, sys, time, datetime as dt
 from pathlib import Path
 import yaml
 
@@ -23,7 +23,14 @@ if args.source == "rss":
             if args.dry_run:
                 print(url); continue
             try:
-                txt = ns.fetch_text(url); ns.parse_rss(txt, tk)  # valida que sea XML correcto
+                for intento in range(4):  # 429: esperar y reintentar (20, 40, 80 s)
+                    try:
+                        txt = ns.fetch_text(url, min_gap_s=4.0); break
+                    except Exception as e:
+                        if "429" in str(e) and intento < 3:
+                            time.sleep(20 * 2 ** intento); continue
+                        raise
+                ns.parse_rss(txt, tk)  # valida que sea XML correcto
                 out.mkdir(parents=True, exist_ok=True)
                 (out / f"{tk}__{qi}__rss.xml").write_text(txt, encoding="utf-8"); n_ok += 1
             except Exception as e:
