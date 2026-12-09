@@ -72,3 +72,8 @@ Yahoo / IBKR / noticias ──> descarga congelada ──> limpieza y calidad �
 - 9b Ejecucion: ordenes IBKR, conciliacion posiciones/efectivo, idempotencia, frescura de datos.
 - 10b Monitoreo y kill switch automatico, paper trading con criterio de salida definido.
 - Transversal: limite de correlacion entre posiciones; universo con liquidez rodante.
+
+## Estado tras auditoría #2 (2026-12-09)
+- Etapa 5 (evaluación): DSR/PBO implementados; universo punto-en-el-tiempo; 89 pruebas registradas. Resultado: sin ventaja activa neta de costos en precio.
+- Reorientación: la línea base es la canasta igual peso (D12). Las etapas pendientes 6b (capa de decisión), 7b (noticias), 9b-10b (ejecución, monitoreo) siguen, pero ahora con una pregunta clara: ¿las noticias/volatilidad/ML añaden algo SOBRE la canasta, neto de costos?
+- Siguiente: diseño y diagnóstico de la señal de noticias (GDELT/clasificador congelado) como variable incremental; volatilidad HAR/GARCH para dimensionar; paper trading con GBM.

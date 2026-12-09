@@ -63,3 +63,14 @@ def test_variance_ratio_z_detects_mean_reversion_not_noise():
     e = rng.normal(0, 0.01, 8001)
     rev = e[1:] - 0.4 * e[:-1]  # MA(1) negativo: reversión
     assert bt.variance_ratio_z(rev, 5) < -3.0
+
+
+def test_vol_target_reduce_exposicion_en_alta_vol():
+    import numpy as np, pandas as pd
+    from bmvswing.overlay import vol_target
+    idx = pd.bdate_range("2020-01-01", periods=400)
+    r = pd.Series(np.r_[np.full(200, 0.0005) + np.random.default_rng(0).normal(0, 0.003, 200),
+                        np.random.default_rng(1).normal(0, 0.03, 200)], index=idx)
+    o = vol_target(r, 0.15)
+    assert o["exposure"].iloc[190] > o["exposure"].iloc[390]
+    assert o["exposure"].max() <= 1.0

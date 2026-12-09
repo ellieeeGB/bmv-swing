@@ -73,3 +73,4 @@ Las pruebas de estrategia se registran además en `EXPERIMENTOS.md` (necesario p
 - run_reversal.py: error propio, "cero" heredó el mínimo de 60 (NaN y ruina); corregido y repetido. Resultado en EXPERIMENTOS E08.
 - Conclusión: ventaja bruta a 5 días, destruida por costos a 5,000 MXN. Siguiente: reducir rotación / cotizar otra casa de bolsa / probar capital mayor.
 - Elliot usa GBM. config.yaml ahora usa costos GBM (0.25%, sin mínimo); IBKR queda como escenario. Resultado: la reversión pierde con costos GBM (E08b). Siguiente: reducir rotación o cambiar de familia de señal; investigar antes (R1).
+- E09-E11: momentum, diagnóstico de reversión por quintiles y control de volatilidad. Ninguna estrategia activa de precio supera a la canasta neto de costos. Se adopta la canasta como línea base (D12). Nuevos módulos: overlay.py, rolling_liquidity_mask, mode "winners"/skip/eligible en reversal.py. 31 pruebas.
