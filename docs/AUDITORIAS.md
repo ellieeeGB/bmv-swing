@@ -27,3 +27,11 @@ Encaja con PIPELINE: etapas 5 (evaluación) avanzadas; faltan 3b, 6b, 7b, 9b, 10
 - Brechas reales abiertas: (1) sin histórico de noticias (requiere BigQuery del usuario) -> la señal de noticias NO se puede validar todavía, solo en paper trading; (2) sesgo de supervivencia; (3) etiquetado/objetivo (3b) no aplica mientras no haya modelo de predicción de precio; (4) T+1 y lotes sin modelar (impacto bajo con rebalanceo mensual); (5) la caja ciega sigue cerrada.
 - Limpieza: sin código muerto; _to_delete/ ignorado por git.
 Próxima auditoría: tras 5 pasos más.
+
+## Auditoria #4 - 2026-12-09 (tras ingesta BigQuery, seguimiento paper, E15, correcciones)
+- Errores reales encontrados y corregidos: (1) paper_step.py tenía `args = ap.parse_args()` dentro de un comentario (no corría); (2) fetch_news.py sin reintentos ni pausa suficiente provocó 429 de GDELT; (3) el paper trading y el primer E15 ignoraban dividendos (subestimaba ~3 pts de CAGR); (4) la referencia ideal rebalanceaba por ajustes triviales pagando costos: ahora no opera ajustes <0.5%.
+- Riesgo de datos: el histórico de noticias mezclaría entidades homónimas (Liverpool FC, GCC del Golfo): nombres ambiguos descartados y fuentes limitadas a medios mexicanos.
+- Higiene: state/ y archivos diarios de reports/paper/ y data/news/raw|gkg, data/live son datos operativos: fuera de git (el historial reports/paper/history.csv sí se versiona). Pruebas: 48, todas pasan.
+- Conteo de pruebas de hipótesis: 96 (E15 sumó 3). Sin código muerto nuevo.
+- Brechas abiertas (sin cambio): histórico de noticias no descargado (requiere el proyecto de Google Cloud del usuario); sesgo de supervivencia sin corregir (no hay datos de emisoras deslistadas); caja ciega cerrada; GBM mínimo por orden/IVA/lote sin verificar; FinBERT no disponible desde el entorno.
+- Encaja con PIPELINE: etapas 6b (noticias) con ingesta en vivo y plan histórico listo; 9b (paper) con referencia y seguimiento. Próxima auditoría: tras 5 pasos más o antes de abrir la caja ciega.

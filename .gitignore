@@ -7,3 +7,9 @@ data/processed/
 .env
 data/raw_extra/
 _to_delete/
+state/
+data/live/
+data/news/raw/
+data/news/gkg/
+data/news/features*.csv
+reports/paper/20*.json

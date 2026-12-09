@@ -22,6 +22,14 @@ last_bar = max(f.index[-1] for f in frames.values()); now = pd.Timestamp(dt.date
 prices = {t: float(f["close"].iloc[-1]) for t, f in frames.items() if f.index[-1] == last_bar}
 sp = ROOT / args.state; sp.parent.mkdir(exist_ok=True)
 S = json.loads(sp.read_text()) if sp.exists() else paper.new_state(float(cfg["capital_mxn"]))
+# Dividendos en efectivo desde la última barra procesada (la cartera y la referencia los reciben; sin impuesto: SUPUESTO)
+lb = S.get("last_bar")
+if lb and pd.Timestamp(lb) < last_bar:
+    divs = {t: float(f.loc[(f.index > pd.Timestamp(lb)) & (f.index <= last_bar), "dividend"].fillna(0.0).sum()) for t, f in frames.items()}
+    got = paper.apply_dividends(S, "shares", divs)
+    if "bench" in S: paper.apply_dividends(S["bench"], "units", divs)
+    if got: print(f"Dividendos acreditados: {got:.2f} MXN")
+S["last_bar"] = str(last_bar.date())
 fills = paper.fill_pending(S, prices, c, c.get("capital_gains_tax", 0.0)) if S["pending"] else []
 liq = pd.Series({t: float((f["close"] * f["volume"]).tail(250).median()) for t, f in frames.items()})
 veto = set()
@@ -32,15 +40,28 @@ if fp.exists():
         z = news.tone_zscore(g.set_index("sesion")["tono"])
         if len(z.dropna()) and z.dropna().iloc[-1] < -2 and g["n"].iloc[-1] >= 3: veto.add(tk)
 days = (now - pd.Timestamp(S["last_rebalance"])).days if S.get("last_rebalance") else 10**6
-orders, why = [], []
+orders, why, w = [], [], None
 if days >= 28:
     w = paper.target_weights(liq, args.n_top, veto)
     raw = paper.orders_from_targets(S, prices, w)
     orders, why = paper.accept_orders(S, raw, prices, last_bar, now, floor=float(cfg["kill_switch_equity_mxn"]), max_order_value=0.5 * paper.equity(S, prices))
     S["last_rebalance"] = str(now.date())
+# Referencia "canasta ideal" (fraccionaria, sin T+1) para el criterio de salida; se crea la primera vez con las emisoras que ya tiene la cartera
+if "bench" not in S:
+    seed = sorted({o["ticker"] for o in S["pending"]} | set(S["shares"]) | {o["ticker"] for o in orders if o["side"] == "BUY"})
+    if seed:
+        S["bench"] = paper.bench_new(float(cfg["capital_mxn"]), prices, {t: 1 / len(seed) for t in seed}, c)
+elif w is not None:
+    paper.bench_rebalance(S["bench"], prices, w, c)
 eq = paper.equity(S, prices)
+beq = paper.bench_equity(S["bench"], prices) if "bench" in S else None
 rep = {"fecha": str(now.date()), "ultima_barra": str(last_bar.date()), "equity": round(eq, 2), "efectivo": round(S["cash"], 2),
-       "posiciones": S["shares"], "rellenos": fills, "ordenes_nuevas": orders, "bloqueadas": why, "vetos_noticias": sorted(veto)}
+       "posiciones": S["shares"], "rellenos": fills, "ordenes_nuevas": orders, "bloqueadas": why, "vetos_noticias": sorted(veto), "equity_referencia": (round(beq, 2) if beq else None)}
 sp.write_text(json.dumps(S, indent=1)); (ROOT / "reports/paper").mkdir(parents=True, exist_ok=True)
 (ROOT / "reports/paper" / f"{now.date()}.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False))
+hp = ROOT / "reports/paper/history.csv"   # una fila por fecha (si corres dos veces el mismo día, se reemplaza)
+H = pd.read_csv(hp) if hp.exists() else pd.DataFrame(columns=["fecha", "equity", "referencia"])
+H = H[H["fecha"] != str(now.date())]
+H.loc[len(H)] = [str(now.date()), round(eq, 2), round(beq, 2) if beq else float("nan")]
+H.to_csv(hp, index=False)
 print(json.dumps(rep, indent=1, ensure_ascii=False))

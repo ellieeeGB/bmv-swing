@@ -15,7 +15,10 @@ Pruebas: `pip install -r requirements.txt && pytest`
 
 ## Uso diario en tu laptop (paper trading, SIN dinero)
 1. `python3 scripts/update_live_data.py` (descarga barras recientes a `data/live/`).
-2. (opcional) `python3 scripts/fetch_news.py` y luego `python3 scripts/build_news_features.py`.
-3. `python3 scripts/paper_step.py` (rellena órdenes del día anterior, propone rebalanceo si toca y guarda `state/paper_state.json` y `reports/paper/AAAA-MM-DD.json`).
+2. (opcional) `python3 scripts/fetch_news.py` (Google News RSS por defecto; `--source gdelt` si GDELT te deja) y luego `python3 scripts/build_news_features.py`.
+3. `python3 scripts/paper_step.py` (rellena órdenes del día anterior, propone rebalanceo si toca y guarda `state/paper_state.json` y `reports/paper/AAAA-MM-DD.json`; además `reports/paper/history.csv` compara tu equity con la canasta ideal). Respalda `state/paper_state.json`: no va en git.
+
+## Histórico de noticias (una sola vez, con tu cuenta de Google Cloud)
+`python3 scripts/bq_gkg_history.py --project TU_PROYECTO --dry-run` estima el costo sin gastar; luego sin `--dry-run` con `--max-gb-total` (ver cabecera del script). Nunca descarga 2025+ (caja ciega).
 Docs clave: `docs/REGLAS.md`, `docs/DECISIONES.md`, `docs/EXPERIMENTOS.md`, `docs/AUDITORIAS.md`, `docs/PIPELINE.md`, `docs/NOTICIAS_Y_DECISION.md`.
 Pruebas: `PYTHONPATH=src python -m pytest -q`.

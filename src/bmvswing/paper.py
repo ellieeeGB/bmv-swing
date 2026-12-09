@@ -89,3 +89,41 @@ def accept_orders(state: dict, orders: list[dict], prices: dict[str, float], las
             ok.append(o); state["sent"].append(key)
     state["pending"] = ok
     return ok, why
+
+
+# --- Referencia "canasta ideal": mismo universo y pesos, acciones FRACCIONARIAS, sin T+1, mismos costos (por lado). ---
+# Criterio de salida del paper trading (D16): la cartera real (acciones enteras, T+1) debe igualar o superar a esta
+# referencia neta de costos, o la diferencia debe explicarse (redondeo a acciones enteras, efectivo ocioso).
+def bench_equity(B: dict, prices: dict[str, float]) -> float:
+    return B["cash"] + sum(q * prices.get(t, 0.0) for t, q in B["units"].items())
+
+
+def bench_rebalance(B: dict, prices: dict[str, float], weights: dict[str, float], costs: dict) -> None:
+    """Lleva la referencia a los pesos objetivo (fraccionario). Ventas primero; el costo se paga por lado sobre lo operado."""
+    eq = bench_equity(B, prices)
+    diffs = {t: weights.get(t, 0.0) * eq / prices[t] - B["units"].get(t, 0.0)
+             for t in set(B["units"]) | set(weights) if prices.get(t)}
+    for t in sorted(diffs, key=lambda x: diffs[x] > 0):          # ventas primero
+        notional = abs(diffs[t]) * prices[t]
+        if notional < 0.005 * eq and B["units"]:   # no opera ajustes <0.5% del capital (equivale a la banda/mínimo del real)
+            continue
+        fee = one_way_cost(notional, costs)
+        B["cash"] += -(notional + fee) if diffs[t] > 0 else (notional - fee)
+        B["units"][t] = B["units"].get(t, 0.0) + diffs[t]
+        if B["units"][t] < 1e-12:
+            B["units"].pop(t)
+
+
+def bench_new(cash: float, prices: dict[str, float], weights: dict[str, float], costs: dict) -> dict:
+    B = {"cash": float(cash), "units": {}}
+    bench_rebalance(B, prices, weights, costs)
+    return B
+
+
+def apply_dividends(holder: dict, key: str, divs: dict[str, float]) -> float:
+    """Acredita al efectivo los dividendos en efectivo (MXN por acción) de las posiciones actuales. `holder` = estado (key='shares')
+    o referencia (key='units'). Aproximación: usa las posiciones al momento de procesar (el paso se corre cada día hábil).
+    No descuenta impuesto sobre dividendos (SUPUESTO; ver DECISIONES)."""
+    tot = sum(q * divs.get(t, 0.0) for t, q in holder[key].items())
+    holder["cash"] += tot
+    return tot

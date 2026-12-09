@@ -56,3 +56,15 @@ def test_parse_artlist_y_timeline():
     s = ns.parse_timeline({"timeline": [{"series": "Average Tone", "data": [{"date": "20261208T000000Z", "value": -1.5}, {"date": "20261209T000000Z", "value": 0.5}]}]})
     assert list(s.values) == [-1.5, 0.5]
     assert "query=" in ns.build_url('"Banorte"', "timelinetone")
+
+
+def test_gkg_sql_builder():
+    from bmvswing import news_sources as ns
+    al = {"CEMEXCPO.MX": ['"Cemex"'], "GCC.MX": ['"GCC" cemento'], "OMAB.MX": ['"OMA" "Centro Norte"'], "WALMEX.MX": ['"Walmart de México"', '"Walmex"']}
+    assert ns.alias_phrases(al["GCC.MX"], "GCC.MX") == []                       # ambigua: se descarta
+    assert ns.alias_phrases(al["OMAB.MX"], "OMAB.MX") == ["grupo aeroportuario del centro norte"]
+    sql = ns.build_gkg_sql(al, "2024-01-01", "2024-02-01")
+    assert "'CEMEXCPO.MX'" in sql and "'WALMEX.MX'" in sql and "'GCC.MX'" not in sql
+    assert "hour" in sql.lower() and ">= 15" in sql                                # regla de sesión tras el cierre
+    assert "V2Themes" not in sql and "DocumentIdentifier" not in sql              # solo columnas necesarias (costo)
+    assert "20240101000000" in sql and "20240201000000" in sql
