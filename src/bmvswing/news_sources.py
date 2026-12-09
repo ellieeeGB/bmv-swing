@@ -74,15 +74,23 @@ def build_rss_url(query: str, when: str = "2d") -> str:
     return RSS_BASE + "?" + urllib.parse.urlencode(p)
 
 
-def fetch_text(url: str, min_gap_s: float = 3.0, timeout: int = 30) -> str:
-    wait = min_gap_s - (time.time() - _last[0])
-    if wait > 0:
-        time.sleep(wait)
+def fetch_text(url: str, min_gap_s: float = 4.0, timeout: int = 30, retries: int = 3) -> str:
+    import urllib.error
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (bmv-swing investigacion personal)"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        body = r.read().decode("utf-8", "replace")
-    _last[0] = time.time()
-    return body
+    for attempt in range(retries + 1):
+        wait = min_gap_s - (time.time() - _last[0])
+        if wait > 0:
+            time.sleep(wait)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                body = r.read().decode("utf-8", "replace")
+            _last[0] = time.time()
+            return body
+        except urllib.error.HTTPError as e:
+            _last[0] = time.time()
+            if e.code in (429, 500, 502, 503) and attempt < retries:
+                time.sleep(20 * 2 ** attempt); continue  # 20, 40, 80 s
+            raise
 
 
 def parse_rss(xml_text: str, ticker: str | None = None) -> pd.DataFrame:
