@@ -77,3 +77,5 @@ Yahoo / IBKR / noticias ──> descarga congelada ──> limpieza y calidad �
 - Etapa 5 (evaluación): DSR/PBO implementados; universo punto-en-el-tiempo; 89 pruebas registradas. Resultado: sin ventaja activa neta de costos en precio.
 - Reorientación: la línea base es la canasta igual peso (D12). Las etapas pendientes 6b (capa de decisión), 7b (noticias), 9b-10b (ejecución, monitoreo) siguen, pero ahora con una pregunta clara: ¿las noticias/volatilidad/ML añaden algo SOBRE la canasta, neto de costos?
 - Siguiente: diseño y diagnóstico de la señal de noticias (GDELT/clasificador congelado) como variable incremental; volatilidad HAR/GARCH para dimensionar; paper trading con GBM.
+
+- 6b/7b/9b/10b: especificados en docs/NOTICIAS_Y_DECISION.md; implementados como funciones puras con pruebas: news.py (dedup, sesión punto-en-el-tiempo, tono diario, z-score) y monitor.py (datos viejos, kill switch, conciliación, controles previos a la orden). Falta: ingesta real (red) y clasificador congelado.
