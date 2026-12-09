@@ -11,3 +11,11 @@ Reglas de oro
 5. Kill-switch: el sistema se apaga si el capital baja de 3,000 MXN.
 
 Pruebas: `pip install -r requirements.txt && pytest`
+
+
+## Uso diario en tu laptop (paper trading, SIN dinero)
+1. `python3 scripts/update_live_data.py` (descarga barras recientes a `data/live/`).
+2. (opcional) `python3 scripts/fetch_news.py` y luego `python3 scripts/build_news_features.py`.
+3. `python3 scripts/paper_step.py` (rellena órdenes del día anterior, propone rebalanceo si toca y guarda `state/paper_state.json` y `reports/paper/AAAA-MM-DD.json`).
+Docs clave: `docs/REGLAS.md`, `docs/DECISIONES.md`, `docs/EXPERIMENTOS.md`, `docs/AUDITORIAS.md`, `docs/PIPELINE.md`, `docs/NOTICIAS_Y_DECISION.md`.
+Pruebas: `PYTHONPATH=src python -m pytest -q`.

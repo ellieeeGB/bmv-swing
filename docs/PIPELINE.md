@@ -79,3 +79,5 @@ Yahoo / IBKR / noticias ──> descarga congelada ──> limpieza y calidad �
 - Siguiente: diseño y diagnóstico de la señal de noticias (GDELT/clasificador congelado) como variable incremental; volatilidad HAR/GARCH para dimensionar; paper trading con GBM.
 
 - 6b/7b/9b/10b: especificados en docs/NOTICIAS_Y_DECISION.md; implementados como funciones puras con pruebas: news.py (dedup, sesión punto-en-el-tiempo, tono diario, z-score) y monitor.py (datos viejos, kill switch, conciliación, controles previos a la orden). Falta: ingesta real (red) y clasificador congelado.
+
+- Paper trading implementado (paper.py + scripts/update_live_data.py, paper_step.py): estado, pesos, órdenes con acciones enteras, relleno T+1, controles previos a la orden. Falta: correrlo 3 meses reales (criterio de salida: igualar o superar a la canasta ideal neto de costos y cero bloqueos inexplicados) y cargar noticias reales.

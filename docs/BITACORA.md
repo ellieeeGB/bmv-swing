@@ -77,3 +77,4 @@ Las pruebas de estrategia se registran además en `EXPERIMENTOS.md` (necesario p
 - Diseño de noticias y capa de decisión (NOTICIAS_Y_DECISION.md); módulos news.py y monitor.py con 5 pruebas nuevas (36 en total). Auditoría #3 pendiente: después de 5 pasos más.
 - Ingesta de noticias: news_sources.py (URL, análisis y descarga con límite de 5 s), sentiment.py (léxico congelado lex-v1, línea base débil), scripts/fetch_news.py (EJECUTAR EN LA LAPTOP: el entorno de Claude no alcanza gdeltproject.org ni huggingface.co, verificado con curl), scripts/build_news_features.py, config/news_aliases.yaml (supuesto de nombres). Probado de punta a punta con datos sintéticos. 38 pruebas.
 - E12 (HAR gana 24/24), E13 (inv-vol sin ventaja), auditoría #3. 41 pruebas. Módulos volatility.py y basket.py.
+- paper.py y scripts de paper trading (45 pruebas), N=8 por factibilidad (D16/E14), requirements con scipy (faltaba: validation.py lo necesita).

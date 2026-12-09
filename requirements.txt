@@ -1,5 +1,6 @@
-numpy
-pandas
-pyyaml
-pytest
-yfinance
+numpy>=2.0,<3
+pandas>=2.2,<3
+pyyaml>=6
+scipy>=1.13   # validation.py (DSR/PBO)
+pytest>=8
+yfinance      # solo en la laptop (descarga); versión libre: API no oficial de Yahoo
