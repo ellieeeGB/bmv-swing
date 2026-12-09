@@ -10,7 +10,8 @@ from bmvswing import data, news, paper  # noqa: E402
 from bmvswing.config import load_config  # noqa: E402
 
 ap = argparse.ArgumentParser(); ap.add_argument("--live-dir", default="data/live"); ap.add_argument("--state", default="state/paper_state.json")
-ap.add_argument("--n-top", type=int, default=8)   # con 5,000 MXN: ~600 MXN por posición (ver DECISIONES D16); args = ap.parse_args()
+ap.add_argument("--n-top", type=int, default=8)   # con 5,000 MXN: ~600 MXN por posición (ver DECISIONES D16)
+args = ap.parse_args()
 cfg = load_config(); c = cfg["costs"]
 frames = {}
 for p in sorted((ROOT / args.live_dir).glob("*.csv")):
