@@ -131,3 +131,14 @@ def stale_reason(df: pd.DataFrame, max_flat: float = 0.10, max_zero_volume: floa
     if zero > max_zero_volume:
         return f"{zero:.0%} de días con volumen cero"
     return None
+
+
+def rolling_liquidity_mask(frames: dict[str, pd.DataFrame], n_top: int, window: int = 250,
+                           min_periods: int = 120) -> pd.DataFrame:
+    """Universo SIN mirar el futuro: cada día, las `n_top` emisoras con mayor valor operado mediano de la ventana
+    previa (desplazada 1 día). Corrige la selección por liquidez de 2026. No corrige el sesgo de supervivencia
+    (solo hay emisoras que cotizan hoy)."""
+    tv = pd.DataFrame({t: (f["close"] * f["volume"]) for t, f in frames.items()}).sort_index()
+    med = tv.rolling(window, min_periods=min_periods).median().shift(1)
+    rank = med.rank(axis=1, ascending=False, method="first")
+    return (rank <= n_top) & med.notna()

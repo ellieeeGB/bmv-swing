@@ -78,3 +78,15 @@ def test_stale_reason_flags_illiquid_only():
     stale["close"] = 10.0  # todos los cierres iguales
     assert "mismo cierre" in data.stale_reason(stale)
     assert "volumen cero" in data.stale_reason(ok.assign(volume=0.0))
+
+
+def test_mascara_liquidez_no_mira_el_futuro():
+    import numpy as np, pandas as pd
+    from bmvswing.data import rolling_liquidity_mask
+    idx = pd.bdate_range("2020-01-01", periods=400)
+    a = pd.DataFrame({"close": 10.0, "volume": 1e6}, index=idx)
+    b = pd.DataFrame({"close": 10.0, "volume": 1e3}, index=idx)
+    b.iloc[300:, 1] = 1e9          # B se vuelve líquida solo al final
+    m = rolling_liquidity_mask({"A": a, "B": b}, n_top=1, window=100, min_periods=50)
+    assert bool(m["A"].iloc[200]) and not bool(m["B"].iloc[200])
+    assert not bool(m["B"].iloc[300])   # el cambio aun no entra a la mediana previa

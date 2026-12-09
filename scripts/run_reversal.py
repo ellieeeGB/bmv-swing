@@ -18,6 +18,7 @@ from bmvswing.reversal import run_reversal  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--sims", type=int, default=100)
+ap.add_argument("--pit", type=int, default=0, help="universo punto-en-el-tiempo: top N por liquidez previa (0 = fijo)")
 args = ap.parse_args()
 
 cfg = load_config()
@@ -31,7 +32,7 @@ COSTS = {
     "cero": dict(c, commission_rate=0.0, min_commission_mxn=0.0, spread_bps=0, slippage_bps=0, capital_gains_tax=0.0),
 }
 
-rets = {}
+rets, frames = {}, {}
 for p in sorted((ROOT / "data/raw").glob("*.csv")):
     tk = p.stem
     if tk == "ranking":
@@ -41,8 +42,12 @@ for p in sorted((ROOT / "data/raw").glob("*.csv")):
     if why:
         print(f"EXCLUIDA {tk}: {why}")
         continue
-    rets[tk] = data.daily_returns(df)
+    rets[tk] = data.daily_returns(df); frames[tk] = df
 R = pd.DataFrame(rets).sort_index()
+E = data.rolling_liquidity_mask(frames, args.pit) if args.pit else None
+_rr = run_reversal
+run_reversal = lambda *a, **kw: _rr(*a, eligible=E, **kw)
+print('Universo:', f'punto-en-el-tiempo top {args.pit}' if args.pit else 'fijo (25 por liquidez 2026)')
 print(f"Panel: {R.shape[1]} emisoras, {R.index[0].date()} -> {R.index[-1].date()}, k={k}, capital {cap:,.0f} MXN, rezago 1 día\n")
 
 years = sorted(set(R.index.year))

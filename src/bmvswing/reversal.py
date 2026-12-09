@@ -18,14 +18,19 @@ BAND = 0.10
 
 
 def run_reversal(rets: pd.DataFrame, c: dict, lookback: int, hold: int, k: int = 3, delay: int = 1,
-                 equity0: float = 5000.0, min_history: int = 60, mode: str = "losers", seed: int = 0) -> dict:
+                 equity0: float = 5000.0, min_history: int = 60, mode: str = "losers", seed: int = 0, skip: int = 0,
+                 eligible: pd.DataFrame | None = None) -> dict:
+    """`mode`: "losers" (reversión), "winners" (momentum) o "random" (placebo). `skip`: días recientes que se ignoran
+    en la señal (momentum 12-1 usa lookback=252, skip=21)."""
     R = rets.to_numpy(dtype=float)
     n, m = R.shape
     valid = ~np.isnan(R)
     score = np.log1p(np.where(valid, R, np.nan))
-    score = pd.DataFrame(score).rolling(lookback, min_periods=lookback).sum().to_numpy()
+    score = pd.DataFrame(score).rolling(lookback, min_periods=lookback).sum().shift(skip).to_numpy()
     elig = pd.DataFrame(valid.astype(float)).rolling(min_history, min_periods=min_history).sum().to_numpy() == min_history
     ok_row = elig & ~np.isnan(score)
+    if eligible is not None:   # universo punto-en-el-tiempo (ver data.rolling_liquidity_mask)
+        ok_row = ok_row & eligible.reindex(index=rets.index, columns=rets.columns).fillna(False).to_numpy(dtype=bool)
     cnt = ok_row.sum(axis=1)
     start = next((i for i in range(n) if cnt[i] >= k), None)
     if start is None:
@@ -45,6 +50,8 @@ def run_reversal(rets: pd.DataFrame, c: dict, lookback: int, hold: int, k: int =
             if len(idx) >= k:
                 if mode == "losers":
                     pick = idx[np.argsort(score[i, idx], kind="stable")[:k]]
+                elif mode == "winners":
+                    pick = idx[np.argsort(-score[i, idx], kind="stable")[:k]]
                 elif mode == "random":
                     pick = rng.choice(idx, size=k, replace=False)
                 else:

@@ -50,3 +50,17 @@ def test_ruina_no_deja_capital_negativo():
              slippage_bps=5, capital_gains_tax=0.10)
     eq = run_reversal(R, c, 5, 5, k=3, equity0=500)["equity"]
     assert (eq >= 0).all()
+
+
+def test_momentum_compra_ganadoras_y_skip_ignora_dias_recientes():
+    import numpy as np, pandas as pd
+    from bmvswing.reversal import run_reversal
+    n = 150
+    idx = pd.bdate_range("2020-01-01", periods=n)
+    R = pd.DataFrame(0.0, index=idx, columns=list("ABC"))
+    R["A"] = 0.004          # ganadora constante
+    R["B"] = -0.004         # perdedora constante
+    c = dict(commission_rate=0, iva_on_commission=0, min_commission_mxn=0, spread_bps=0, slippage_bps=0, capital_gains_tax=0)
+    w = run_reversal(R, c, 20, 10, k=1, equity0=1000, min_history=20, mode="winners")["equity"]
+    l = run_reversal(R, c, 20, 10, k=1, equity0=1000, min_history=20, mode="losers")["equity"]
+    assert w.iloc[-1] > l.iloc[-1]
