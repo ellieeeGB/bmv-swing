@@ -37,3 +37,22 @@ def test_controles_bloquean_orden():
     bad = monitor.pre_trade_checks(last_bar=pd.Timestamp("2026-11-20"), now=t, equity=2900, peak=5200, floor=3000,
                                    diffs=monitor.reconcile({"A": 1}, {"A": 2}, 10, 10), order_value=9000, max_order_value=2000, already_sent=True)
     assert len(bad) == 5
+
+
+def test_sentimiento_lexico_v1():
+    from bmvswing import sentiment
+    assert sentiment.tone("Walmex sube y reporta ganancias récord") > 0
+    assert sentiment.tone("Cemex pierde por desplome y multa") < 0
+    assert sentiment.tone("Reunión de consejo") == 0.0
+    assert sentiment.VERSION == "lex-v1"
+
+
+def test_parse_artlist_y_timeline():
+    from bmvswing import news_sources as ns
+    js = {"articles": [{"url": "u", "title": "T", "seendate": "20261209T153000Z", "domain": "d.mx", "language": "Spanish", "sourcecountry": "Mexico"},
+                       {"url": "x", "title": "malo", "seendate": "basura"}]}
+    df = ns.parse_artlist(js, "WALMEX.MX")
+    assert len(df) == 1 and df.loc[0, "ticker"] == "WALMEX.MX" and str(df.loc[0, "ts_utc"].tz) == "UTC"
+    s = ns.parse_timeline({"timeline": [{"series": "Average Tone", "data": [{"date": "20261208T000000Z", "value": -1.5}, {"date": "20261209T000000Z", "value": 0.5}]}]})
+    assert list(s.values) == [-1.5, 0.5]
+    assert "query=" in ns.build_url('"Banorte"', "timelinetone")
