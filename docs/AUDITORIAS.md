@@ -19,3 +19,11 @@ Hallazgos y correcciones aplicadas (sin esperar aprobación, por instrucción de
 6. Limpieza: scripts inútiles en _to_delete/ (ignorado por git). Sin código muerto adicional.
 Qué funcionó: reversión bruta a 5 días (placebo 0.00 en dos universos). Qué no: reversión neta (rotación), momentum (no supera al azar).
 Encaja con PIPELINE: etapas 5 (evaluación) avanzadas; faltan 3b, 6b, 7b, 9b, 10b. Próxima auditoría: tras 5 pasos más.
+
+## Auditoria #3 - 2026-12-09 (tras E10-E13, noticias, monitor)
+- Prueba débil encontrada y corregida: una aserción con "or" que nunca fallaba (test canasta); ahora exacta.
+- Parámetros nuevos con fuente: tono = léxico v1 (SUPUESTO declarado y versionado), alias de noticias (SUPUESTO), umbrales de monitor (-25%, 4 días; SUPUESTO razonable de guías operativas).
+- Evidencia resumida: ninguna regla activa de precio ni ponderación vence a la canasta neto de costos (91 pruebas); la volatilidad sí es predecible (HAR).
+- Brechas reales abiertas: (1) sin histórico de noticias (requiere BigQuery del usuario) -> la señal de noticias NO se puede validar todavía, solo en paper trading; (2) sesgo de supervivencia; (3) etiquetado/objetivo (3b) no aplica mientras no haya modelo de predicción de precio; (4) T+1 y lotes sin modelar (impacto bajo con rebalanceo mensual); (5) la caja ciega sigue cerrada.
+- Limpieza: sin código muerto; _to_delete/ ignorado por git.
+Próxima auditoría: tras 5 pasos más.

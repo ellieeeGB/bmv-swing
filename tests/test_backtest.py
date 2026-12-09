@@ -74,3 +74,13 @@ def test_vol_target_reduce_exposicion_en_alta_vol():
     o = vol_target(r, 0.15)
     assert o["exposure"].iloc[190] > o["exposure"].iloc[390]
     assert o["exposure"].max() <= 1.0
+
+
+def test_canasta_igual_peso_sin_costos_replica_el_promedio():
+    import numpy as np, pandas as pd
+    from bmvswing.basket import run_basket
+    idx = pd.bdate_range("2020-01-01", periods=63)
+    R = pd.DataFrame({"A": 0.01, "B": 0.0}, index=idx)
+    T = pd.DataFrame(0.5, index=idx, columns=R.columns)
+    e = run_basket(R, T, every=1, one_way_bps=0.0, equity0=1000)["equity"]
+    assert abs(e.iloc[-1] - 1000 * 1.005 ** 62) < 1e-6   # el primer día no hay pesos (se usan los del día anterior)
