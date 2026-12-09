@@ -26,7 +26,7 @@ cap = float(cfg["capital_mxn"])
 k = int(cfg["max_open_positions"])
 COSTS = {
     "config": c,
-    "sin_minimo": dict(c, min_commission_mxn=0.0),  # casa de bolsa sin mínimo por orden (SUPUESTO, falta cotizar)
+    "ibkr": dict(c, commission_rate=0.001, min_commission_mxn=60.0),  # IBKR México publicado
     "optimista": dict(c, min_commission_mxn=0.0, spread_bps=4, slippage_bps=2),  # SUPUESTO, sin verificar
     "cero": dict(c, commission_rate=0.0, min_commission_mxn=0.0, spread_bps=0, slippage_bps=0, capital_gains_tax=0.0),
 }

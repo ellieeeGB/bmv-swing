@@ -8,9 +8,9 @@ max_position_pct: 0.30        # tope por emisora
 max_open_positions: 3
 horizon_days: [3, 20]         # swing: días a semanas
 costs:
-  commission_rate: 0.001      # IBKR México (tarifa fija publicada): 0.1% del valor [FUENTE: interactivebrokers.com/pricing/commissions-stocks]
+  commission_rate: 0.0025     # GBM (tu broker): 0.25% hasta 1M MXN operados en 3 meses [FUENTE: gbm.com/faqs/existen-comisiones-en-la-compra-de-fondos; aplica a fondos en Trading MX, para acciones BMV: SUPUESTO igual]
   iva_on_commission: 0.16     # SUPUESTO: no verificado si IBKR cobra IVA aparte
-  min_commission_mxn: 60.0    # IBKR México: mínimo MXN 60 por orden [FUENTE: misma página]. Otra casa de bolsa puede ser menor
+  min_commission_mxn: 0.0     # GBM: no encontre mínimo por orden publicado (SUPUESTO; verificar en la app). IBKR: 60 MXN
   spread_bps: 10              # supuesto conservador
   slippage_bps: 5
   capital_gains_tax: 0.10     # retención ISR sobre ganancia (verificar con contador/SAT)

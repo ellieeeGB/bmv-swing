@@ -72,3 +72,4 @@ Las pruebas de estrategia se registran además en `EXPERIMENTOS.md` (necesario p
 - config.yaml actualizado con la comisión publicada de IBKR México (0.1%, mínimo MXN 60).
 - run_reversal.py: error propio, "cero" heredó el mínimo de 60 (NaN y ruina); corregido y repetido. Resultado en EXPERIMENTOS E08.
 - Conclusión: ventaja bruta a 5 días, destruida por costos a 5,000 MXN. Siguiente: reducir rotación / cotizar otra casa de bolsa / probar capital mayor.
+- Elliot usa GBM. config.yaml ahora usa costos GBM (0.25%, sin mínimo); IBKR queda como escenario. Resultado: la reversión pierde con costos GBM (E08b). Siguiente: reducir rotación o cambiar de familia de señal; investigar antes (R1).
