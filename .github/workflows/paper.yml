@@ -1,0 +1,39 @@
+name: paper-trading-diario
+# Corre el paper trading (SIN dinero) cada día hábil después del cierre de la BMV (15:00 CDMX = 21:00 UTC) y guarda el estado en el repo.
+on:
+  schedule:
+    - cron: "30 22 * * 1-5"   # 22:30 UTC, lunes a viernes
+  workflow_dispatch: {}        # también se puede lanzar a mano desde la pestaña Actions
+permissions:
+  contents: write
+concurrency:
+  group: paper
+  cancel-in-progress: false
+jobs:
+  paso-diario:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Precios recientes
+        run: python scripts/update_live_data.py
+      - name: Noticias (Google News RSS)
+        continue-on-error: true      # si las noticias fallan, el paper sigue sin veto
+        run: |
+          python scripts/fetch_news.py
+          python scripts/build_news_features.py
+      - name: Paso de paper trading
+        run: python scripts/paper_step.py
+      - name: Guardar estado e historial
+        run: |
+          git config user.name "paper-bot"
+          git config user.email "paper-bot@users.noreply.github.com"
+          git add -f state reports/paper data/news/features.csv || true
+          git diff --cached --quiet || git commit -m "paper: estado $(date -u +%F)"
+          git pull --rebase -q || true
+          git push
