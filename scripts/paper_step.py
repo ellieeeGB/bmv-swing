@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np, pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT / "src"))
-from bmvswing import data, news, paper  # noqa: E402
+from bmvswing import data, news, paper, volatility  # noqa: E402
 from bmvswing.config import load_config  # noqa: E402
 
 ap = argparse.ArgumentParser(); ap.add_argument("--live-dir", default="data/live"); ap.add_argument("--state", default="state/paper_state.json")
@@ -53,10 +53,20 @@ if "bench" not in S:
         S["bench"] = paper.bench_new(float(cfg["capital_mxn"]), prices, {t: 1 / len(seed) for t in seed}, c)
 elif w is not None:
     paper.bench_rebalance(S["bench"], prices, w, c)
+# Límites de riesgo HAR (D15/D25). MODO SOMBRA por defecto: se calcula y se registra, NO cambia órdenes hasta validar en paper.
+hl = cfg.get("har_limits", {})
+pos_val = {t: q * prices[t] for t, q in S["shares"].items() if t in prices and q > 0}
+def _hist(t):   # HAR necesita años de historia: datos crudos hasta donde empiezan los live + live
+    rp_ = ROOT / "data/raw" / f"{t}.csv"
+    if not rp_.exists(): return frames[t]
+    r_ = pd.read_csv(rp_, index_col=0, parse_dates=True); r_ = r_[r_.index < frames[t].index[0]]
+    return pd.concat([r_, frames[t]])
+hist = {t: _hist(t) for t in (set(pos_val) | set(w or {}) | set(S["shares"]))}
+riesgo = volatility.portfolio_risk(hist, (pos_val or {t: 1.0 for t in (w or {})}), float(hl.get("target_vol", 0.22))) if (pos_val or w) else {}
 eq = paper.equity(S, prices)
 beq = paper.bench_equity(S["bench"], prices) if "bench" in S else None
 rep = {"fecha": str(now.date()), "ultima_barra": str(last_bar.date()), "equity": round(eq, 2), "efectivo": round(S["cash"], 2),
-       "posiciones": S["shares"], "rellenos": fills, "ordenes_nuevas": orders, "bloqueadas": why, "vetos_noticias": sorted(veto), "equity_referencia": (round(beq, 2) if beq else None)}
+       "posiciones": S["shares"], "rellenos": fills, "ordenes_nuevas": orders, "bloqueadas": why, "vetos_noticias": sorted(veto), "equity_referencia": (round(beq, 2) if beq else None), "riesgo_har": riesgo, "riesgo_har_activo": bool(hl.get("active", False))}
 sp.write_text(json.dumps(S, indent=1)); (ROOT / "reports/paper").mkdir(parents=True, exist_ok=True)
 (ROOT / "reports/paper" / f"{now.date()}.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False))
 hp = ROOT / "reports/paper/history.csv"   # una fila por fecha (si corres dos veces el mismo día, se reemplaza)
@@ -64,4 +74,7 @@ H = pd.read_csv(hp) if hp.exists() else pd.DataFrame(columns=["fecha", "equity",
 H = H[H["fecha"] != str(now.date())]
 H.loc[len(H)] = [str(now.date()), round(eq, 2), round(beq, 2) if beq else float("nan")]
 H.to_csv(hp, index=False)
+if riesgo:
+    rp = ROOT / "reports/paper/riesgo.csv"; R_ = pd.read_csv(rp) if rp.exists() else pd.DataFrame(columns=["fecha", "vol_har_anual", "escala"])
+    R_ = R_[R_["fecha"] != str(now.date())]; R_.loc[len(R_)] = [str(now.date()), riesgo["vol_har_anual"], riesgo["escala"]]; R_.to_csv(rp, index=False)
 print(json.dumps(rep, indent=1, ensure_ascii=False))

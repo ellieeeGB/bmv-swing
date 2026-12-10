@@ -41,3 +41,6 @@ Formato: pregunta | fuentes | calidad | decision | cambiaria si...
 
 ## D24 — Tono de noticias no entra al modelo (2026-12-10)
 R1: literatura (D23) anticipaba efecto agregado, pequeño y de corta vida. E16 lo confirma con datos GKG BMV 2015-2024: HAR-X no supera a HAR en ninguna de 22 series (t>3: 0). Decisión: la volatilidad se pronostica con HAR puro; las noticias quedan como monitoreo/alerta cualitativa, sin peso en posición ni veto. Las tres variables pedidas (historia, noticias, predicciones) se mantienen en el pipeline, pero noticias con peso cero hasta que un test con t>3 diga lo contrario. Registro de ensayos: 118.
+
+## D25 — HAR conectado a límites de riesgo en modo sombra (2026-12-10)
+Cumple D15. `volatility.portfolio_risk`: correlaciones de 250 d + varianza HAR por emisora (historial crudo + live) → vol anual pronosticada del portafolio y `escala = min(1, 22%/vol)`. `config.har_limits.active=false`: solo registra (`reports/paper/riesgo.csv`, campo `riesgo_har` del reporte); NO cambia órdenes porque la escala de exposición no está validada (E13 solo probó pesos). Primer registro: vol 17.9%, escala 1.0. Se activa si, tras ≥3 meses de paper, bajar exposición cuando escala<1 habría reducido caídas sin costo neto. 8 emisoras entre 20% y 44% de vol anual pronosticada.

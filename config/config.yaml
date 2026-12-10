@@ -20,3 +20,7 @@ splits:
   blind_test_start: "2025-01-01"
   blind_test_end: "2026-12-09"  # caja ciega: se abre UNA sola vez
   embargo_days: 20
+
+har_limits:   # D25: pronóstico HAR de volatilidad del portafolio; target_vol anual; active=false = solo registra
+  active: false
+  target_vol: 0.22

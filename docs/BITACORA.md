@@ -82,3 +82,4 @@ Las pruebas de estrategia se registran además en `EXPERIMENTOS.md` (necesario p
 - Investigación R1 con 4 frentes (GBM, deslistadas, costo BigQuery, validación de noticias): D20-D23 y reporte docs/INVESTIGACION_R1_2026-12-09.md. Sin cambios de código.
 
 - 2026-12-10: CSV GKG v2 cargado (`load_gkg_csv.py`), E16 HAR vs HAR-X: resultado nulo (D24). 118 ensayos.
+- 2026-12-10: D25 HAR en límites de riesgo (sombra), 49 pruebas.

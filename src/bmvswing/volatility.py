@@ -45,3 +45,38 @@ def qlike(forecast: pd.Series, real: pd.Series) -> float:
     d = d[(d.iloc[:, 0] > 0) & (d.iloc[:, 1] > 0)]
     r = d.iloc[:, 1] / d.iloc[:, 0]
     return float((r - np.log(r) - 1).mean())
+
+
+def har_forecast_now(df: pd.DataFrame, horizon: int = 5, min_train: int = 500) -> float | None:
+    """Varianza diaria media pronosticada para los próximos `horizon` días (HAR por MCO con todo el historial ya observado)."""
+    v = parkinson_var(df).dropna(); v = v[v > 0]
+    if len(v) < min_train + 60:
+        return None
+    X = har_features(v)
+    y = v[::-1].rolling(horizon, min_periods=horizon - 1).mean()[::-1].shift(-1)
+    tr = pd.concat([X, y], axis=1).dropna().iloc[:-horizon]          # solo objetivos ya observados
+    A = np.c_[np.ones(len(tr)), tr.iloc[:, :3].to_numpy()]
+    beta = np.linalg.lstsq(A, tr.iloc[:, 3].to_numpy(), rcond=None)[0]
+    x = X.iloc[-1].to_numpy()
+    return None if np.isnan(x).any() else max(float(beta[0] + x @ beta[1:]), 1e-10)
+
+
+def portfolio_risk(frames: dict[str, pd.DataFrame], weights: dict[str, float], target_vol: float = 0.22, lookback: int = 250) -> dict:
+    """Volatilidad anual pronosticada del portafolio: correlaciones de `lookback` días, varianzas de cada emisora = HAR.
+    escala = min(1, target_vol / vol_pronosticada): fracción de la exposición que los límites de riesgo permiten (D15)."""
+    ts = [t for t in weights if t in frames]
+    if not ts:
+        return {}
+    R = pd.concat({t: np.log(frames[t]["close"]).diff() for t in ts}, axis=1).tail(lookback).dropna()
+    sig = {}
+    for t in ts:
+        f = har_forecast_now(frames[t])
+        if f is not None:
+            sig[t] = float(np.sqrt(f * 252))
+    ts = [t for t in ts if t in sig and t in R.columns]
+    if len(ts) < 2:
+        return {}
+    w = np.array([weights[t] for t in ts]); w = w / w.sum()
+    C = R[ts].corr().to_numpy(); s = np.array([sig[t] for t in ts])
+    vol = float(np.sqrt(w @ (C * np.outer(s, s)) @ w))
+    return {"vol_har_anual": round(vol, 4), "escala": round(min(1.0, target_vol / vol), 4), "sigma_por_emisora": {t: round(sig[t], 3) for t in ts}}
