@@ -63,6 +63,7 @@ def test_gkg_sql_builder():
     al = {"CEMEXCPO.MX": ['"Cemex"'], "GCC.MX": ['"GCC" cemento'], "OMAB.MX": ['"OMA" "Centro Norte"'], "WALMEX.MX": ['"Walmart de México"', '"Walmex"']}
     assert ns.alias_phrases(al["GCC.MX"], "GCC.MX") == []                       # ambigua: se descarta
     assert ns.alias_phrases(al["OMAB.MX"], "OMAB.MX") == ["grupo aeroportuario del centro norte"]
+    assert ns.alias_phrases(["\"Grupo México\""], "GMEXICOB.MX") == ["grupo mexico"]            # GDELT guarda sin acentos
     sql = ns.build_gkg_sql(al, "2024-01-01", "2024-02-01")
     assert "'CEMEXCPO.MX'" in sql and "'WALMEX.MX'" in sql and "'GCC.MX'" not in sql
     assert "hour" in sql.lower() and ">= 15" in sql                                # regla de sesión tras el cierre

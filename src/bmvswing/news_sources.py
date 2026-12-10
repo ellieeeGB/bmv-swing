@@ -116,7 +116,14 @@ MX_DOMAINS = ("eleconomista.com.mx", "expansion.mx", "elfinanciero.com.mx", "mil
 # Nombres demasiado ambiguos para buscarlos solos en V2Organizations (Liverpool FC, Consejo de Cooperación del Golfo "GCC",
 # "Alfa" Romeo, "OMA", "Regional"...). Se descartan; una emisora que se queda sin frases no entra al histórico.
 AMBIGUOUS = {"gcc", "oma", "alfa", "liverpool", "regional", "centro norte", "asur"}
-EXTRA_PHRASES = {"OMAB.MX": ["grupo aeroportuario del centro norte"], "ASURB.MX": ["grupo aeroportuario del sureste"]}
+EXTRA_PHRASES = {"OMAB.MX": ["grupo aeroportuario del centro norte"], "ASURB.MX": ["grupo aeroportuario del sureste"],
+                 "BIMBOA.MX": ["bimbo"], "WALMEX.MX": ["wal-mart de mexico", "walmart mexico"], "GMEXICOB.MX": ["grupo mexico"]}
+
+
+def strip_accents(t: str) -> str:
+    """GDELT escribe las organizaciones sin acentos ("grupo mexico"): se buscan sin acentos."""
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", t) if unicodedata.category(c) != "Mn")
 
 
 def alias_phrases(queries: list[str], ticker: str | None = None) -> list[str]:
@@ -125,7 +132,7 @@ def alias_phrases(queries: list[str], ticker: str | None = None) -> list[str]:
     out = []
     for q in queries:
         out += [m.lower() for m in re.findall(r'"([^"]+)"', q)]
-    out = [p for p in out if p not in AMBIGUOUS] + EXTRA_PHRASES.get(ticker, [])
+    out = [strip_accents(p) for p in out if p not in AMBIGUOUS] + EXTRA_PHRASES.get(ticker, [])
     return sorted(set(out))
 
 
@@ -133,7 +140,7 @@ def _rx(phrases: list[str]) -> str:
     return r"\b(" + "|".join(re.escape(p).replace("\\ ", " ") for p in phrases) + r")\b"
 
 
-def build_gkg_sql(aliases: dict[str, list[str]], start: str, end: str, mx_only: bool = True) -> str:
+def build_gkg_sql(aliases: dict[str, list[str]], start: str, end: str, mx_only: bool = False) -> str:
     """SQL (BigQuery) que devuelve, por sesión de la BMV y emisora: tono medio (V2Tone, 1er valor) y n de artículos.
     Un artículo que menciona varias emisoras cuenta para cada una. Solo columnas DATE, V2Organizations, V2Tone y
     SourceCommonName (el costo se factura por columna escaneada, no por WHERE). Regla punto-en-el-tiempo idéntica a
@@ -147,7 +154,7 @@ def build_gkg_sql(aliases: dict[str, list[str]], start: str, end: str, mx_only: 
     return f"""WITH base AS (
   SELECT
     TIMESTAMP(PARSE_DATETIME('%Y%m%d%H%M%S', CAST(`DATE` AS STRING))) AS ts,
-    LOWER(V2Organizations) AS orgs,
+    REGEXP_REPLACE(NORMALIZE(LOWER(V2Organizations), NFD), r'\\pM', '') AS orgs,
     SAFE_CAST(SPLIT(V2Tone, ',')[SAFE_OFFSET(0)] AS FLOAT64) AS tone,
     LOWER(SourceCommonName) AS src,
     ENDS_WITH(LOWER(SourceCommonName), '.mx') AS ends_with_mx
