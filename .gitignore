@@ -1,7 +1,6 @@
 __pycache__/
 *.pyc
 .venv/
-data/raw/
 data/processed/
 .blind_test_lock.json
 .env

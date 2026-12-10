@@ -1,0 +1,156 @@
+{
+  "source": "Yahoo Finance (yfinance)",
+  "downloaded_on": "2026-12-09",
+  "files": {
+    "GMEXICOB.MX": {
+      "rows": 6833,
+      "first": "2000-01-03",
+      "last": "2026-12-08",
+      "sha256": "b688a45df8995b62c6711efa0c68885605217a96eb1738bb2b2a30149b19b14f"
+    },
+    "GFNORTEO.MX": {
+      "rows": 6832,
+      "first": "2000-01-03",
+      "last": "2026-12-08",
+      "sha256": "1491c5417cc4a301b6a6b7de28b0efc23fa69b168998f2165b8daae63914c486"
+    },
+    "WALMEX.MX": {
+      "rows": 6050,
+      "first": "2003-01-01",
+      "last": "2026-12-08",
+      "sha256": "4874d50f1906f9e32fad1c83c0f88ea3ba3a225ccb6ead177b53cec14ac2e405"
+    },
+    "AMXB.MX": {
+      "rows": 6832,
+      "first": "2000-01-03",
+      "last": "2026-12-08",
+      "sha256": "7e27cb97a4b6b5b25537bbbf033946d06863606ee76795411eb4947f1c8e4a42"
+    },
+    "CEMEXCPO.MX": {
+      "rows": 6832,
+      "first": "2000-01-03",
+      "last": "2026-12-08",
+      "sha256": "d4a2cf58ba4f3489b81889ccf9f422214497e7c1776ea7a3fd61a50d79ffe1f5"
+    },
+    "FEMSAUBD.MX": {
+      "rows": 6832,
+      "first": "2000-01-03",
+      "last": "2026-12-08",
+      "sha256": "b4a3c1a398985de8df9b2b52bb71c56d0452946c0f83abfb9c50b53160ad08f5"
+    },
+    "GAPB.MX": {
+      "rows": 5227,
+      "first": "2006-02-27",
+      "last": "2026-12-08",
+      "sha256": "c5358ce9932d1237c32c10378cfda579eda3f14f3697b7e9ec87a1a664b55ece"
+    },
+    "AC.MX": {
+      "rows": 6080,
+      "first": "2002-11-20",
+      "last": "2026-12-08",
+      "sha256": "876b898e9e22a190cc856168ae6b8dd6ae20b15a2a6abcd93da9705a0485cddb"
+    },
+    "PE&OLES.MX": {
+      "rows": 6830,
+      "first": "2000-01-05",
+      "last": "2026-12-08",
+      "sha256": "5b73ade866757ad2e12962dbd1925b37ae1a39c541c590fca88f979d27a984bd"
+    },
+    "ASURB.MX": {
+      "rows": 6635,
+      "first": "2000-10-04",
+      "last": "2026-12-08",
+      "sha256": "eb5da5481c2bbd3b73ade64d95809ef139f63022fd2c8dfe361e53bc83099837"
+    },
+    "OMAB.MX": {
+      "rows": 5029,
+      "first": "2006-11-30",
+      "last": "2026-12-08",
+      "sha256": "2a3be3c445aa3d367adab4638ac6dec1ec6d82af40420bd79b0303ea54679bf7"
+    },
+    "KIMBERA.MX": {
+      "rows": 6832,
+      "first": "2000-01-03",
+      "last": "2026-12-08",
+      "sha256": "dea669f839a9ad726edea6812d1f249ab1a7da34c532c90046b6d3f1b9d19c2c"
+    },
+    "Q.MX": {
+      "rows": 2865,
+      "first": "2015-07-17",
+      "last": "2026-12-08",
+      "sha256": "37e36e032e7d0b8f4dd3781e4db0fb515473b40faff605db9c65d4ee8eb41a1d"
+    },
+    "GRUMAB.MX": {
+      "rows": 6813,
+      "first": "2000-01-28",
+      "last": "2026-12-08",
+      "sha256": "bf199fc76084a11f6db9d924294f1fd5664c1390a93acc84be978bcf60536db5"
+    },
+    "KOFUBL.MX": {
+      "rows": 1926,
+      "first": "2019-04-11",
+      "last": "2026-12-08",
+      "sha256": "0748da869cce1ddbe57caad37cf76762eecdf5a375262ea85fc74468f50e4958"
+    },
+    "BIMBOA.MX": {
+      "rows": 6832,
+      "first": "2000-01-03",
+      "last": "2026-12-08",
+      "sha256": "82f8b95a4ba42568ed8de44b9a66b248d57fad462b6e6acd3709ae2fccc031dd"
+    },
+    "PINFRA.MX": {
+      "rows": 6832,
+      "first": "2000-01-03",
+      "last": "2026-12-08",
+      "sha256": "78ec79ca4a527939b3cc53eb56aaa6e3c5f2c4b7bd6c2d93a976fc20acece936"
+    },
+    "BBAJIOO.MX": {
+      "rows": 2389,
+      "first": "2017-06-08",
+      "last": "2026-12-08",
+      "sha256": "f938eea5b0d8cc769883e7169f0a165fb96912395194f477b7d6e31d4cfe5e70"
+    },
+    "RA.MX": {
+      "rows": 3865,
+      "first": "2011-07-15",
+      "last": "2026-12-08",
+      "sha256": "f2c45fd31ac70a5154bb39edadaca504b11715cb4a7978cb7ca185dd897798b6"
+    },
+    "GFINBURO.MX": {
+      "rows": 6832,
+      "first": "2000-01-03",
+      "last": "2026-12-08",
+      "sha256": "586b7be5cdbc21c503c7f794c1033de2d40eeb1e4927c99644f1e9ea1ed99992"
+    },
+    "ALSEA.MX": {
+      "rows": 6821,
+      "first": "2000-01-18",
+      "last": "2026-12-08",
+      "sha256": "f898e3e8b149db32e20b738e9c0fc09cf7f46c56d933d20323ba8b444dc403ad"
+    },
+    "ORBIA.MX": {
+      "rows": 6832,
+      "first": "2000-01-03",
+      "last": "2026-12-08",
+      "sha256": "478d30336d4cf9eab09b54146cd9da568da05cc55664d06408b2fecd192cf3b7"
+    },
+    "LABB.MX": {
+      "rows": 4638,
+      "first": "2008-06-18",
+      "last": "2026-12-08",
+      "sha256": "b645239be12ef54e84b92146f65ca74418cbb0322c8c52d31fd48f279d78628a"
+    },
+    "MEGACPO.MX": {
+      "rows": 4790,
+      "first": "2007-11-08",
+      "last": "2026-12-08",
+      "sha256": "0d0d02c2fe5976c9ae1eed3335bb1cfa384a6f78a287418ca922ee0e292092c7"
+    },
+    "GCARSOA1.MX": {
+      "rows": 6782,
+      "first": "2000-03-13",
+      "last": "2026-12-08",
+      "sha256": "76b2ce9fb3ffe09b142f7bc8bf980639cc9c440fe05df86478e18a9a7ab079cc"
+    }
+  }
+}
