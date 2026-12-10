@@ -80,3 +80,5 @@ Las pruebas de estrategia se registran además en `EXPERIMENTOS.md` (necesario p
 - paper.py y scripts de paper trading (45 pruebas), N=8 por factibilidad (D16/E14), requirements con scipy (faltaba: validation.py lo necesita).
 - bq_gkg_history.py (SQL de GKG con dry-run y topes, nunca toca 2025+), fuente RSS de noticias y backoff 429, referencia "canasta ideal" y history.csv en el paper, dividendos en el paper, E15 (acciones enteras y T+1), corrección de paper_step, auditoría #4. 48 pruebas.
 - Investigación R1 con 4 frentes (GBM, deslistadas, costo BigQuery, validación de noticias): D20-D23 y reporte docs/INVESTIGACION_R1_2026-12-09.md. Sin cambios de código.
+
+- 2026-12-10: CSV GKG v2 cargado (`load_gkg_csv.py`), E16 HAR vs HAR-X: resultado nulo (D24). 118 ensayos.

@@ -13,3 +13,4 @@ data/news/raw/
 data/news/gkg/
 data/news/features*.csv
 reports/paper/20*.json
+data/news/gkg_v2_raw.csv
