@@ -9,7 +9,7 @@ max_open_positions: 3
 horizon_days: [3, 20]         # swing: días a semanas
 costs:
   commission_rate: 0.0025     # GBM (tu broker): 0.25% hasta 1M MXN operados en 3 meses [FUENTE: gbm.com/faqs/existen-comisiones-en-la-compra-de-fondos; aplica a fondos en Trading MX, para acciones BMV: SUPUESTO igual]
-  iva_on_commission: 0.16     # SUPUESTO: no verificado si IBKR cobra IVA aparte
+  iva_on_commission: 0.16   # Guía GBM jul-2026 p.18: "se aumentará el IVA que corresponda" a las comisiones (D20b)
   min_commission_mxn: 0.0     # GBM: no encontre mínimo por orden publicado (SUPUESTO; verificar en la app). IBKR: 60 MXN
   spread_bps: 10              # supuesto conservador
   slippage_bps: 5
