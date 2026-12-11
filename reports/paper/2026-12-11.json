@@ -1,0 +1,85 @@
+{
+ "fecha": "2026-12-11",
+ "ultima_barra": "2026-12-10",
+ "equity": 4982.94,
+ "efectivo": 609.33,
+ "posiciones": {
+  "AC.MX": 2,
+  "AMXB.MX": 24,
+  "CEMEXCPO.MX": 31,
+  "FEMSAUBD.MX": 2,
+  "GAPB.MX": 1,
+  "GFNORTEO.MX": 3,
+  "GMEXICOB.MX": 3,
+  "WALMEX.MX": 12
+ },
+ "rellenos": [
+  {
+   "ticker": "AC.MX",
+   "side": "BUY",
+   "qty": 2,
+   "price": 245.16000366210935
+  },
+  {
+   "ticker": "AMXB.MX",
+   "side": "BUY",
+   "qty": 24,
+   "price": 24.43000030517578
+  },
+  {
+   "ticker": "CEMEXCPO.MX",
+   "side": "BUY",
+   "qty": 31,
+   "price": 18.8799991607666
+  },
+  {
+   "ticker": "FEMSAUBD.MX",
+   "side": "BUY",
+   "qty": 2,
+   "price": 238.1100006103516
+  },
+  {
+   "ticker": "GAPB.MX",
+   "side": "BUY",
+   "qty": 1,
+   "price": 436.6400146484375
+  },
+  {
+   "ticker": "GFNORTEO.MX",
+   "side": "BUY",
+   "qty": 3,
+   "price": 195.50999450683597
+  },
+  {
+   "ticker": "GMEXICOB.MX",
+   "side": "BUY",
+   "qty": 3,
+   "price": 199.7400054931641
+  },
+  {
+   "ticker": "WALMEX.MX",
+   "side": "BUY",
+   "qty": 12,
+   "price": 51.09000015258789
+  }
+ ],
+ "ordenes_nuevas": [],
+ "bloqueadas": [],
+ "vetos_noticias": [],
+ "equity_referencia": 4853.04,
+ "riesgo_har": {
+  "vol_har_anual": 0.1908,
+  "escala": 1.0,
+  "sigma_por_emisora": {
+   "AC.MX": 0.25,
+   "AMXB.MX": 0.208,
+   "CEMEXCPO.MX": 0.371,
+   "FEMSAUBD.MX": 0.29,
+   "GAPB.MX": 0.32,
+   "GFNORTEO.MX": 0.304,
+   "GMEXICOB.MX": 0.441,
+   "WALMEX.MX": 0.233
+  }
+ },
+ "riesgo_har_activo": false
+}
