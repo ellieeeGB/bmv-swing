@@ -1,4 +1,9 @@
-# bmv-swing
+<p align="center">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/portada/banner-oscuro.svg">
+<img src="docs/portada/banner-claro.svg" width="100%" alt="BMV Swing">
+</picture>
+</p>
 
 Sistema de swing trading (días a semanas) para la Bolsa Mexicana de Valores. Capital inicial: 5,000 MXN.
 Plan completo: `docs/PLAN.md`. Configuración: `config/config.yaml`.
