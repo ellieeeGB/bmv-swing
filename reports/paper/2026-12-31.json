@@ -1,0 +1,36 @@
+{
+ "fecha": "2026-12-31",
+ "ultima_barra": "2026-12-30",
+ "equity": 5032.77,
+ "efectivo": 609.33,
+ "posiciones": {
+  "AC.MX": 2,
+  "AMXB.MX": 24,
+  "CEMEXCPO.MX": 31,
+  "FEMSAUBD.MX": 2,
+  "GAPB.MX": 1,
+  "GFNORTEO.MX": 3,
+  "GMEXICOB.MX": 3,
+  "WALMEX.MX": 12
+ },
+ "rellenos": [],
+ "ordenes_nuevas": [],
+ "bloqueadas": [],
+ "vetos_noticias": [],
+ "equity_referencia": 4909.52,
+ "riesgo_har": {
+  "vol_har_anual": 0.165,
+  "escala": 1.0,
+  "sigma_por_emisora": {
+   "AC.MX": 0.235,
+   "AMXB.MX": 0.204,
+   "CEMEXCPO.MX": 0.251,
+   "FEMSAUBD.MX": 0.224,
+   "GAPB.MX": 0.277,
+   "GFNORTEO.MX": 0.248,
+   "GMEXICOB.MX": 0.441,
+   "WALMEX.MX": 0.207
+  }
+ },
+ "riesgo_har_activo": false
+}
